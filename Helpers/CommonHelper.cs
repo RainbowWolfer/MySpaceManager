@@ -83,14 +83,28 @@ namespace MySpaceManager.Helpers {
 
 		public static string RandomString(int length) {
 			const string chars = "abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-			Random random = new(DateTime.Now.Millisecond);
+			Random random = new();
 			return new string(Enumerable.Repeat(chars, length).Select(s => s[random.Next(s.Length)]).ToArray());
 		}
 
 		public static string RandomString(int minLength, int maxLength) {
-			Random random = new(DateTime.Now.Millisecond);
+			Random random = new();
 			int length = random.Next(minLength, maxLength);
 			return RandomString(length);
+		}
+
+		public static string ToDuo(this int number) {
+			if (number <= 0) {
+				return number.ToString();
+			} else if (number < 10) {
+				return $"0{number}";
+			} else {
+				return number.ToString();
+			}
+		}
+
+		public static string ToTime(this DateTime time) {
+			return $"{time.Year}/{time.Month.ToDuo()}/{time.Day.ToDuo()} {time.Hour.ToDuo()}:{time.Minute.ToDuo()}:{time.Second.ToDuo()}";
 		}
 	}
 }

@@ -1,4 +1,7 @@
-﻿using MySpaceManager.Views.Controls;
+﻿using MySpaceManager.Models;
+using MySpaceManager.Services.Networks;
+using MySpaceManager.Views.Controls;
+using Prism.Commands;
 using Prism.Mvvm;
 using System;
 using System.Collections.Generic;
@@ -7,6 +10,7 @@ using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices.WindowsRuntime;
 using System.Threading.Tasks;
+using System.Windows.Input;
 using Windows.Foundation;
 using Windows.Foundation.Collections;
 using Windows.UI.Xaml;
@@ -21,52 +25,52 @@ namespace MySpaceManager.Views.Pages {
 	public sealed partial class HomePage : Page {
 		public HomePage() {
 			this.InitializeComponent();
+			NavigationCacheMode = NavigationCacheMode.Required;
 
-			MainGrid.Children.Clear();
+			ViewModel.OnClear += PostsView.Posts.Clear;
+			ViewModel.OnPostAdd += PostsView.Posts.Add;
 
-			Test();
+			Initialize();
 		}
 
-		private async void Test() {
-			while (true) {
-				await Task.Delay(1000);
-
-				if (!ViewModel.IsCheckTest) {
-					continue;
-				}
-
-				PostView view = new() {
-					Margin = new Thickness(5),
-				};
-
-				TempGrid.Children.Add(view);
-
-				view.UpdateLayout();
-				TempGrid.Measure(new Size(400, double.PositiveInfinity));
-
-				Size size = view.DesiredSize;
-
-				double h = size.Height / 200;
-				int h2 = (int)Math.Ceiling(h);
-
-				Debug.WriteLine(size.Height);
-
-				VariableSizedWrapGrid.SetRowSpan(view, h2);
-
-				TempGrid.Children.Remove(view);
-				MainGrid.Children.Add(view);
-			}
+		private async void Initialize() {
+			await ViewModel.Load();
 		}
 	}
 
 	public class HomePageViewModel : BindableBase {
-		private bool isCheckTest = true;
+		public event Action<Post> OnPostAdd;
+		public event Action OnClear;
 
-		public bool IsCheckTest {
-			get => isCheckTest;
-			set => SetProperty(ref isCheckTest, value);
+		private bool isLoading;
+
+		public bool IsLoading {
+			get => isLoading;
+			set => SetProperty(ref isLoading, value);
 		}
 
 
+		public ICommand RefreshCommand => new DelegateCommand(Refresh);
+
+
+		private async void Refresh() {
+			await Load();
+		}
+
+
+		public async Task Load() {
+			OnClear?.Invoke();
+			IsLoading = true;
+			try {
+				Post[] posts = await API.GetPosts();
+				foreach (Post item in posts) {
+					OnPostAdd?.Invoke(item);
+				}
+			} catch (Exception ex) {
+				Debug.WriteLine(ex);
+			} finally {
+				IsLoading = false;
+			}
+		}
 	}
 }

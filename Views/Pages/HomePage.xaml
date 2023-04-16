@@ -21,21 +21,39 @@
 			<RowDefinition Height="*"/>
 		</Grid.RowDefinitions>
 
-		<StackPanel Orientation="Horizontal" Margin="5">
-			<CheckBox Content="Test" IsChecked="{Binding IsCheckTest,Mode=TwoWay}" Margin="5,0,0,0"/>
-		</StackPanel>
+
+		<Border Margin="5" Background="{StaticResource LightGray}" CornerRadius="8" Padding="5">
+			<StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+				<Button Style="{StaticResource AccentButtonStyle}" Command="{Binding RefreshCommand}">
+					<StackPanel Orientation="Horizontal">
+						<FontIcon Glyph="&#xE149;" Margin="0,0,6,0"/>
+						<TextBlock Text="Refresh"/>
+					</StackPanel>
+				</Button>
+				<Button Style="{StaticResource AccentButtonStyle}" Margin="10,0,0,0">
+					<StackPanel Orientation="Horizontal">
+						<FontIcon Glyph="&#xE012;"/>
+					</StackPanel>
+				</Button>
+				<Border CornerRadius="4" BorderThickness="2" BorderBrush="{StaticResource SystemAccentColorLight2}" Margin="10,0,0,0" MinWidth="45" Padding="10,0,10,0">
+					<TextBlock Text="1" VerticalAlignment="Center" FontSize="20" TextAlignment="Center"/>
+				</Border>
+				<Button Style="{StaticResource AccentButtonStyle}" Margin="10,0,0,0">
+					<StackPanel Orientation="Horizontal">
+						<FontIcon Glyph="&#xE013;"/>
+					</StackPanel>
+				</Button>
+			</StackPanel>
+		</Border>
 
 		<Grid Grid.Row="1">
-			<ScrollViewer VerticalScrollMode="Auto">
-				<VariableSizedWrapGrid x:Name="MainGrid" Orientation="Horizontal" ItemHeight="200" ItemWidth="400">
-					<controls:PostView VariableSizedWrapGrid.RowSpan="4" VariableSizedWrapGrid.ColumnSpan="1" Margin="5"/>
-					<controls:PostView VariableSizedWrapGrid.RowSpan="2" VariableSizedWrapGrid.ColumnSpan="1" Margin="5"/>
-					<controls:PostView VariableSizedWrapGrid.RowSpan="4" VariableSizedWrapGrid.ColumnSpan="1" Margin="5"/>
-					<controls:PostView VariableSizedWrapGrid.RowSpan="2" VariableSizedWrapGrid.ColumnSpan="1" Margin="5"/>
-				</VariableSizedWrapGrid>
-			</ScrollViewer>
+			<StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding IsLoading,Converter={StaticResource BoolToVisibility}}">
+				<muxc:ProgressRing IsActive="True" Height="100" Width="100"/>
+			</StackPanel>
 
-			<Grid x:Name="TempGrid"/>
+			<Grid Visibility="{Binding IsLoading,Converter={StaticResource BoolToVisibilityRe}}">
+				<controls:PostsGridView x:Name="PostsView"/>
+			</Grid>
 		</Grid>
 	</Grid>
 </Page>

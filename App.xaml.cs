@@ -1,4 +1,7 @@
-﻿using System;
+﻿using MySpaceManager.Models;
+using MySpaceManager.Services.Locals;
+using MySpaceManager.Views.Pages;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -17,13 +20,15 @@ using Windows.UI.Xaml.Navigation;
 
 namespace MySpaceManager {
 	public sealed partial class App : Application {
+		public static LocalSettings LocalSettings { get; private set; }
+		public static Style ContentDialogStyle => Current.Resources["DefaultContentDialogStyle"] as Style;
 
 		public App() {
 			this.InitializeComponent();
 			this.Suspending += OnSuspending;
 		}
 
-		protected override void OnLaunched(LaunchActivatedEventArgs e) {
+		protected override async void OnLaunched(LaunchActivatedEventArgs e) {
 			if (Window.Current.Content is not Frame rootFrame) {
 				rootFrame = new Frame();
 
@@ -38,10 +43,14 @@ namespace MySpaceManager {
 
 			if (e.PrelaunchActivated == false) {
 				if (rootFrame.Content == null) {
-					rootFrame.Navigate(typeof(MainPage), e.Arguments);
+					rootFrame.Navigate(typeof(WelcomePage), e.Arguments);
 				}
 				Window.Current.Activate();
 			}
+
+			LocalSettings = await Local.Initialize();
+
+			rootFrame.Navigate(typeof(MainPage), e.Arguments);
 		}
 
 		private void OnNavigationFailed(object sender, NavigationFailedEventArgs e) {

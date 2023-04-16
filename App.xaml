@@ -9,7 +9,8 @@
 		<controls:XamlControlsResources>
 			<controls:XamlControlsResources.MergedDictionaries>
 				<ResourceDictionary>
-					<SolidColorBrush x:Key="LighGray" Color="Gray" Opacity="0.3"/>
+					<SolidColorBrush x:Key="LighterGray" Color="Gray" Opacity="0.15"/>
+					<SolidColorBrush x:Key="LightGray" Color="Gray" Opacity="0.3"/>
 					<SolidColorBrush x:Key="MediumGray" Color="Gray" Opacity="0.5"/>
 					<x:String x:Key="DefaultText">
 						Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum.
@@ -19,6 +20,16 @@
 					<converters:BoolToVisibilityConverter x:Key="BoolToVisibility"/>
 					<converters:BoolToVisibilityReConverter x:Key="BoolToVisibilityRe"/>
 					<converters:StringToVisibilityConverter x:Key="StringToVisibility"/>
+					<converters:IDToAvatarURLConverter x:Key="IDToAvatarURL"/>
+
+					<ResourceDictionary.ThemeDictionaries>
+						<ResourceDictionary x:Key="Light">
+							<SolidColorBrush x:Key="PriceBrush" Color="White"/>
+						</ResourceDictionary>
+						<ResourceDictionary x:Key="Dark">
+							<SolidColorBrush x:Key="PriceBrush" Color="Black"/>
+						</ResourceDictionary>
+					</ResourceDictionary.ThemeDictionaries>
 				</ResourceDictionary>
 			</controls:XamlControlsResources.MergedDictionaries>
 		</controls:XamlControlsResources>

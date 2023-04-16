@@ -1,0 +1,28 @@
+﻿<Page
+    x:Class="MySpaceManager.Views.Pages.ManagerPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:MySpaceManager.Views.Pages"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
+    mc:Ignorable="d"
+    Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+
+	<Page.DataContext>
+		<local:ManagerPageViewModel x:Name="Local"/>
+	</Page.DataContext>
+
+	<Grid>
+		<StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+			<Image Source="/Resources/Images/DefaultAvatar.png" Height="60" Margin="6"/>
+			<TextBlock Text="{Binding Username}" d:Text="RainbowWolfer" TextAlignment="Center" Margin="6" FontSize="24" FontWeight="SemiBold"/>
+			<Button HorizontalAlignment="Center" Command="{Binding LogoutCommand}" Margin="6">
+				<StackPanel Orientation="Horizontal">
+					<FontIcon Glyph="&#xF3B1;" Margin="0,0,6,0"/>
+					<TextBlock Text="Log out"/>
+				</StackPanel>
+			</Button>
+		</StackPanel>
+	</Grid>
+</Page>

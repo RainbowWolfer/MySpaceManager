@@ -1,10 +1,14 @@
 ﻿using MySpaceManager.Helpers;
+using MySpaceManager.Models;
+using MySpaceManager.Services.Networks;
+using Prism.Commands;
 using Prism.Mvvm;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices.WindowsRuntime;
+using System.Windows.Input;
 using Windows.Foundation;
 using Windows.Foundation.Collections;
 using Windows.UI.Xaml;
@@ -18,8 +22,11 @@ using Windows.UI.Xaml.Navigation;
 
 namespace MySpaceManager.Views.Controls {
 	public sealed partial class PostView : UserControl {
-		public PostView() {
+		public Post Post { get; }
+		public PostView(Post post) {
 			this.InitializeComponent();
+			Post = post;
+			ViewModel.Initialize(post);
 		}
 	}
 
@@ -40,15 +47,80 @@ namespace MySpaceManager.Views.Controls {
 		private bool showImageRow1;
 		private bool showImageRow2;
 		private bool showImageRow3;
+		private string[] tags;
+
+		private bool isRepost;
+		private string reposterUsername;
+		private int overallScore;
+		private int commentCount;
+		private int repostCount;
+		private string publishDateTime;
+		private string publisherEmail;
+		private string publisherUserName;
+		private string reposterEmail;
+		private string reposterAvatarURL;
+		private string publisherAvatarURL;
+
+		public bool IsRepost {
+			get => isRepost;
+			set => SetProperty(ref isRepost, value);
+		}
+
+		public string ReposterAvatarURL {
+			get => reposterAvatarURL;
+			set => SetProperty(ref reposterAvatarURL, value);
+		}
+
+		public string ReposterID { get; set; }
+		public string ReposterUsername {
+			get => reposterUsername;
+			set => SetProperty(ref reposterUsername, value);
+		}
+
+		public string ReposterEmail {
+			get => reposterEmail;
+			set => SetProperty(ref reposterEmail, value);
+		}
 
 		public string RepostText {
 			get => repostText;
 			set => SetProperty(ref repostText, value);
 		}
 
+		public string PublisherAvatarURL {
+			get => publisherAvatarURL;
+			set => SetProperty(ref publisherAvatarURL, value);
+		}
+		public string PublisherID { get; set; }
+		public string PublisherUserName {
+			get => publisherUserName;
+			set => SetProperty(ref publisherUserName, value);
+		}
+		public string PublisherEmail {
+			get => publisherEmail;
+			set => SetProperty(ref publisherEmail, value);
+		}
+		public string PublishDateTime {
+			get => publishDateTime;
+			set => SetProperty(ref publishDateTime, value);
+		}
+
 		public string ContentText {
 			get => contentText;
 			set => SetProperty(ref contentText, value);
+		}
+
+		public int RepostCount {
+			get => repostCount;
+			set => SetProperty(ref repostCount, value);
+		}
+		public int CommentCount {
+			get => commentCount;
+			set => SetProperty(ref commentCount, value);
+		}
+		public int OverallScore {
+			get => overallScore;
+			set => SetProperty(ref overallScore, value);
 		}
 
 		public string URL_Image1 {
@@ -101,27 +173,92 @@ namespace MySpaceManager.Views.Controls {
 			set => SetProperty(ref showImageRow3, value);
 		}
 
+		public string[] Tags {
+			get => tags;
+			set => SetProperty(ref tags, value);
+		}
+
+		public Post Post { get; private set; }
+
+		public ICommand OpenImageCommand => new DelegateCommand<object>(OpenImage);
+		public ICommand OpenReposterCommand => new DelegateCommand(OpenReposter);
+		public ICommand OpenPublisherCommand => new DelegateCommand(OpenPublisher);
+
+		private void OpenReposter() {
+			OpenUser(ReposterID);
+		}
+
+		private void OpenPublisher() {
+			OpenUser(PublisherID);
+		}
+
+		private async void OpenUser(string id) {
+			ContentDialog dialog = new() {
+				Style = App.ContentDialogStyle,
+				CloseButtonText = "Back",
+			};
+
+			await dialog.ShowAsync();
+		}
+
+		private async void OpenImage(object tag) {
+			if (int.TryParse(tag.ToString(), out int index)) {
+				ContentDialog dialog = new() {
+					Style = App.ContentDialogStyle,
+					Title = "Images",
+					CloseButtonText = "Back",
+					Content = new ImagesViewer(index, URL_Image1, URL_Image2, URL_Image3, URL_Image4, URL_Image5, URL_Image6, URL_Image7, URL_Image8, URL_Image9),
+				};
+				dialog.Resources["ContentDialogMaxWidth"] = 1000;
+				await dialog.ShowAsync();
+			}
+		}
+
 		private void OnImageUpdated() {
 			ShowImageRow1 = URL_Image1.IsNotBlank() || URL_Image2.IsNotBlank() || URL_Image3.IsNotBlank();
 			ShowImageRow2 = URL_Image4.IsNotBlank() || URL_Image5.IsNotBlank() || URL_Image6.IsNotBlank();
 			ShowImageRow3 = URL_Image7.IsNotBlank() || URL_Image8.IsNotBlank() || URL_Image9.IsNotBlank();
 		}
 
-		public PostViewModel() {
-			RepostText = CommonHelper.RandomString(10, 200);
-			ContentText = CommonHelper.RandomString(50, 400);
+		public void Initialize(Post post) {
+			Post = post;
+			IsRepost = post.IsRepost;
+			if (IsRepost) {
+				ReposterID = post.PublisherID;
+				ReposterUsername = post.PublisherUsername;
+				ReposterEmail = post.PublisherEmail;
+				ReposterAvatarURL = API.GetUserAvatarURL(post.PublisherID);
 
-			string[] imagesUrls = {
-				"/Resources/Images/Test1.png", "/Resources/Images/Test2.png", "/Resources/Images/Test3.png",
-				"/Resources/Images/Test4.png", "/Resources/Images/Test5.png", "/Resources/Images/Test6.png",
-				"/Resources/Images/Test7.jpg", "/Resources/Images/Test8.png", "/Resources/Images/Test9.png",
-			};
+				RepostText = post.TextContent;
 
-			Random random = new(DateTime.Now.Millisecond);
-			for (int i = 0; i < random.Next(0, 9); i++) {
-				string url = imagesUrls[random.Next(0, 8)];
+				Post origin = post.GetOriginPost();
+				PublishDateTime = origin.PublishDate.ToTime();
+				ContentText = origin.TextContent;
+			} else {
+				PublishDateTime = post.PublishDate.ToTime();
+				ContentText = post.TextContent;
+			}
+
+			User user = post.ReadUser();
+			PublisherID = post.PublisherID;
+			PublisherEmail = user.Email;
+			PublisherUserName = user.Username;
+			PublisherAvatarURL = API.GetUserAvatarURL(user.ID);
+
+			RepostCount = post.ReadReposts();
+			CommentCount = post.ReadComments();
+			OverallScore = post.ReadUpvotes() - post.ReadDownvotes();
+
+			Tags = post.ReadTags().Split(',').Where(x => x.IsNotBlank()).ToArray();
+
+			for (int i = 0; i < post.ImagesCount; i++) {
+				string url = $@"http://43.139.126.11:4500/post/images?id={post.ReadID()}&index={i}";
 				SetImage(i, url);
 			}
+		}
+
+		public PostViewModel() {
+
 		}
 
 		private void SetImage(int index, string url) {

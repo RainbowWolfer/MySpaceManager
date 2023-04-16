@@ -15,21 +15,21 @@
 	</Page.DataContext>
 
 	<Grid>
-		<muxc:NavigationView x:Name="MainNavigationView" PaneDisplayMode="Top" ItemInvoked="MainNavigationView_ItemInvoked">
+		<muxc:NavigationView x:Name="MainNavigationView" PaneDisplayMode="Top" ItemInvoked="MainNavigationView_ItemInvoked" BackRequested="MainNavigationView_BackRequested">
 			<muxc:NavigationView.MenuItems>
-				<muxc:NavigationViewItem Content="{x:Bind ITEM_HOME}" Icon="Home"/>
+				<muxc:NavigationViewItem Content="{x:Bind ITEM_HOME}" Icon="Home" Tag="{x:Bind ITEM_HOME}"/>
+				<muxc:NavigationViewItem Content="{x:Bind ITEM_USER}" Icon="Find" Tag="{x:Bind ITEM_USER}"/>
 			</muxc:NavigationView.MenuItems>
 
 			<muxc:NavigationView.FooterMenuItems>
-				<muxc:NavigationViewItem>
-					<!-- ProfilePicture="https://docs.microsoft.com/windows/uwp/contacts-and-calendar/images/shoulder-tap-static-payload.png"-->
-					<PersonPicture Width="30" Height="30"/>
+				<muxc:NavigationViewItem Tag="{x:Bind ITEM_MANAGER}">
+					<PersonPicture ProfilePicture="{Binding ManagerAvatarURL}" Width="30" Height="30"/>
 				</muxc:NavigationViewItem>
 			</muxc:NavigationView.FooterMenuItems>
 
 
 			<muxc:NavigationView.Content>
-				<Frame x:Name="MainFrame">
+				<Frame x:Name="MainFrame" Navigated="MainFrame_Navigated">
 					<Frame.ContentTransitions>
 						<TransitionCollection>
 							<NavigationThemeTransition/>

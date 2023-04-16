@@ -5,9 +5,10 @@
     xmlns:local="using:MySpaceManager.Views.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:converters="using:MySpaceManager.Converters"
+    xmlns:ui="using:Microsoft.Toolkit.Uwp.UI"
 	mc:Ignorable="d"
     d:RequestedTheme="Dark"
-    d:DesignHeight="1200"
+    d:DesignHeight="1000"
     d:DesignWidth="400">
 
 	<UserControl.DataContext>
@@ -16,10 +17,23 @@
 
 	<UserControl.Resources>
 		<converters:StringToVisibilityConverter x:Key="S2V"/>
+
+		<Style x:Key="ButtonImage" TargetType="Button">
+			<Setter Property="BorderBrush" Value="Gray"/>
+			<Setter Property="BorderThickness" Value="0"/>
+			<Setter Property="CornerRadius" Value="5"/>
+			<Setter Property="Height" Value="125"/>
+			<Setter Property="Margin" Value="2"/>
+			<Setter Property="Padding" Value="0"/>
+			<Setter Property="HorizontalAlignment" Value="Stretch"/>
+			<Setter Property="VerticalAlignment" Value="Stretch"/>
+			<Setter Property="ui:FrameworkElementExtensions.Cursor" Value="Hand"/>
+		</Style>
+
 	</UserControl.Resources>
 
 	<Grid>
-		<Border Background="{StaticResource LighGray}" CornerRadius="10" Padding="5">
+		<Border Background="{StaticResource LightGray}" CornerRadius="10" Padding="5">
 			<Grid>
 				<Grid.RowDefinitions>
 					<RowDefinition Height="auto"/>
@@ -31,33 +45,47 @@
 					<RowDefinition Height="auto"/>
 				</Grid.RowDefinitions>
 
-				<StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Left" Margin="5">
+				<StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Left" Margin="5" Visibility="{Binding IsRepost,Converter={StaticResource BoolToVisibility}}">
 					<FontIcon Glyph="&#xE72D;" VerticalAlignment="Center"/>
-					<PersonPicture Height="25" Margin="10,0,0,0" VerticalAlignment="Center"/>
-					<TextBlock Text="Repost From @RainbowWolfer" Margin="5,0,0,0" VerticalAlignment="Center"/>
+					<Button Margin="5,0,0,0" Padding="7,2,7,2" Background="Transparent" BorderBrush="Transparent" Command="{Binding OpenReposterCommand}">
+						<StackPanel Orientation="Horizontal">
+							<PersonPicture ProfilePicture="{Binding ReposterAvatarURL}" Height="25" VerticalAlignment="Center" ToolTipService.ToolTip="{Binding ReposterEmail}"/>
+							<TextBlock Text="Repost From @" Margin="5,0,0,0" VerticalAlignment="Center"/>
+							<TextBlock Text="{Binding ReposterUsername}" d:Text="RainbowWolfer" VerticalAlignment="Center"/>
+						</StackPanel>
+					</Button>
 				</StackPanel>
 
-				<Border Grid.Row="1" Background="{StaticResource MediumGray}" CornerRadius="10" Padding="10" Margin="5">
+				<Border Grid.Row="1" Background="{StaticResource MediumGray}" CornerRadius="10" Padding="10" Margin="5" Visibility="{Binding IsRepost,Converter={StaticResource BoolToVisibility}}">
 					<TextBlock Text="{Binding RepostText}" d:Text="{StaticResource DefaultText}" IsTextSelectionEnabled="True" TextWrapping="Wrap"/>
 				</Border>
 
 				<Grid Grid.Row="2" Margin="5">
 					<Grid.ColumnDefinitions>
-						<ColumnDefinition Width="auto"/>
 						<ColumnDefinition Width="*"/>
 						<ColumnDefinition Width="auto"/>
 					</Grid.ColumnDefinitions>
-					<Grid.RowDefinitions>
-						<RowDefinition Height="*"/>
-						<RowDefinition Height="*"/>
-					</Grid.RowDefinitions>
 
-					<PersonPicture Height="50" Grid.Column="0" Grid.RowSpan="2"/>
+					<Button Background="Transparent" BorderBrush="Transparent" Padding="7,2,7,2" Command="{Binding OpenPublisherCommand}">
+						<Grid>
+							<Grid.RowDefinitions>
+								<RowDefinition Height="*"/>
+								<RowDefinition Height="*"/>
+							</Grid.RowDefinitions>
 
-					<TextBlock Text="RainbowWolfer" FontSize="18" FontWeight="SemiBold" Grid.Column="1" Grid.Row="0" Margin="10,0,0,0" VerticalAlignment="Center"/>
-					<TextBlock Text="2023/04/10 12:11:20" FontSize="12" Grid.Column="1" Grid.Row="1" Margin="10,0,0,0" VerticalAlignment="Center"/>
+							<Grid.ColumnDefinitions>
+								<ColumnDefinition Width="auto"/>
+								<ColumnDefinition Width="*"/>
+							</Grid.ColumnDefinitions>
 
-					<Button Grid.Column="2" Grid.RowSpan="2" Background="Transparent" BorderBrush="Transparent" Height="30" Width="30" Padding="0" Margin="5,0,10,0">
+							<PersonPicture ProfilePicture="{Binding PublisherAvatarURL}" Height="50" Grid.Column="0" Grid.RowSpan="2" ToolTipService.ToolTip="{Binding PublisherEmail}"/>
+
+							<TextBlock Text="{Binding PublisherUserName}" d:Text="RainbowWolfer" FontSize="18" FontWeight="SemiBold" Grid.Column="1" Grid.Row="0" Margin="10,0,0,0" VerticalAlignment="Center"/>
+							<TextBlock Text="{Binding PublishDateTime}" d:Text="2023/04/10 12:11:20" FontSize="12" Grid.Column="1" Grid.Row="1" Margin="10,0,0,0" VerticalAlignment="Center"/>
+						</Grid>
+					</Button>
+
+					<Button Grid.Column="1" Grid.RowSpan="2" Background="Transparent" BorderBrush="Transparent" Height="30" Width="30" Padding="0" Margin="5,0,10,0">
 						<FontIcon Glyph="&#xE10C;"/>
 						<Button.Flyout>
 							<MenuFlyout Placement="Bottom">
@@ -78,78 +106,59 @@
 						<RowDefinition Height="*"/>
 					</Grid.RowDefinitions>
 
-					<Grid Grid.Row="0" Visibility="{Binding ShowImageRow1,Converter={StaticResource BoolToVisibility}}">
+					<Grid Grid.Row="0" Visibility="{Binding ShowImageRow1,Converter={StaticResource BoolToVisibility}}" d:Visibility="Visible">
 						<Grid.ColumnDefinitions>
 							<ColumnDefinition Width="*"/>
 							<ColumnDefinition Width="*"/>
 							<ColumnDefinition Width="*"/>
 						</Grid.ColumnDefinitions>
-						<Border Grid.Column="0" CornerRadius="5" Height="125" Margin="2" Visibility="{Binding URL_Image1,Converter={StaticResource S2V}}" d:Visibility="Visible">
-							<Border.Background>
-								<ImageBrush ImageSource="{Binding URL_Image1}" d:ImageSource="/Resources/Images/Test1.png" Stretch="UniformToFill"/>
-							</Border.Background>
-						</Border>
-						<Border Grid.Column="1" CornerRadius="5" Height="125" Margin="2" Visibility="{Binding URL_Image2,Converter={StaticResource S2V}}" d:Visibility="Visible">
-							<Border.Background>
-								<ImageBrush ImageSource="{Binding URL_Image2}" d:ImageSource="/Resources/Images/Test1.png" Stretch="UniformToFill"/>
-							</Border.Background>
-						</Border>
-						<Border Grid.Column="2" CornerRadius="5" Height="125" Margin="2" Visibility="{Binding URL_Image3,Converter={StaticResource S2V}}" d:Visibility="Visible">
-							<Border.Background>
-								<ImageBrush ImageSource="{Binding URL_Image3}" d:ImageSource="/Resources/Images/Test1.png" Stretch="UniformToFill"/>
-							</Border.Background>
-						</Border>
+						<Button Grid.Column="0" Visibility="{Binding URL_Image1,Converter={StaticResource S2V}}" d:Visibility="Visible" Style="{StaticResource ButtonImage}" Tag="1" Command="{Binding OpenImageCommand}" CommandParameter="{Binding RelativeSource={RelativeSource Mode=Self},Path=Tag}">
+							<Image Source="{Binding URL_Image1}" d:Source="/Resources/Images/Test1.png" Stretch="UniformToFill"/>
+						</Button>
+						<Button Grid.Column="1" Visibility="{Binding URL_Image2,Converter={StaticResource S2V}}" d:Visibility="Visible" Style="{StaticResource ButtonImage}" Tag="2" Command="{Binding OpenImageCommand}" CommandParameter="{Binding RelativeSource={RelativeSource Mode=Self},Path=Tag}">
+							<Image Source="{Binding URL_Image2}" d:Source="/Resources/Images/Test1.png" Stretch="UniformToFill"/>
+						</Button>
+						<Button Grid.Column="2" Visibility="{Binding URL_Image3,Converter={StaticResource S2V}}" d:Visibility="Visible" Style="{StaticResource ButtonImage}" Tag="3" Command="{Binding OpenImageCommand}" CommandParameter="{Binding RelativeSource={RelativeSource Mode=Self},Path=Tag}">
+							<Image Source="{Binding URL_Image3}" d:Source="/Resources/Images/Test1.png" Stretch="UniformToFill"/>
+						</Button>
 					</Grid>
 
-					<Grid Grid.Row="1" Visibility="{Binding ShowImageRow2,Converter={StaticResource BoolToVisibility}}">
+					<Grid Grid.Row="1" Visibility="{Binding ShowImageRow2,Converter={StaticResource BoolToVisibility}}" d:Visibility="Visible">
 						<Grid.ColumnDefinitions>
 							<ColumnDefinition Width="*"/>
 							<ColumnDefinition Width="*"/>
 							<ColumnDefinition Width="*"/>
 						</Grid.ColumnDefinitions>
-						<Border Grid.Column="0" CornerRadius="5" Height="125" Margin="2" Visibility="{Binding URL_Image4,Converter={StaticResource S2V}}" d:Visibility="Visible">
-							<Border.Background>
-								<ImageBrush ImageSource="{Binding URL_Image4}" d:ImageSource="/Resources/Images/Test1.png" Stretch="UniformToFill"/>
-							</Border.Background>
-						</Border>
-						<Border Grid.Column="1" CornerRadius="5" Height="125" Margin="2" Visibility="{Binding URL_Image5,Converter={StaticResource S2V}}" d:Visibility="Visible">
-							<Border.Background>
-								<ImageBrush ImageSource="{Binding URL_Image5}" d:ImageSource="/Resources/Images/Test1.png" Stretch="UniformToFill"/>
-							</Border.Background>
-						</Border>
-						<Border Grid.Column="2" CornerRadius="5" Height="125" Margin="2" Visibility="{Binding URL_Image6,Converter={StaticResource S2V}}" d:Visibility="Visible">
-							<Border.Background>
-								<ImageBrush ImageSource="{Binding URL_Image6}" d:ImageSource="/Resources/Images/Test1.png" Stretch="UniformToFill"/>
-							</Border.Background>
-						</Border>
+						<Button Grid.Column="0" Visibility="{Binding URL_Image4,Converter={StaticResource S2V}}" d:Visibility="Visible" Style="{StaticResource ButtonImage}" Tag="4" Command="{Binding OpenImageCommand}" CommandParameter="{Binding RelativeSource={RelativeSource Mode=Self},Path=Tag}">
+							<Image Source="{Binding URL_Image4}" d:Source="/Resources/Images/Test1.png" Stretch="UniformToFill"/>
+						</Button>
+						<Button Grid.Column="1" Visibility="{Binding URL_Image5,Converter={StaticResource S2V}}" d:Visibility="Visible" Style="{StaticResource ButtonImage}" Tag="5" Command="{Binding OpenImageCommand}" CommandParameter="{Binding RelativeSource={RelativeSource Mode=Self},Path=Tag}">
+							<Image Source="{Binding URL_Image5}" d:Source="/Resources/Images/Test1.png" Stretch="UniformToFill"/>
+						</Button>
+						<Button Grid.Column="2" Visibility="{Binding URL_Image6,Converter={StaticResource S2V}}" d:Visibility="Visible" Style="{StaticResource ButtonImage}" Tag="6" Command="{Binding OpenImageCommand}" CommandParameter="{Binding RelativeSource={RelativeSource Mode=Self},Path=Tag}">
+							<Image Source="{Binding URL_Image6}" d:Source="/Resources/Images/Test1.png" Stretch="UniformToFill"/>
+						</Button>
 					</Grid>
 
-					<Grid Grid.Row="2" Visibility="{Binding ShowImageRow3,Converter={StaticResource BoolToVisibility}}">
+					<Grid Grid.Row="2" Visibility="{Binding ShowImageRow3,Converter={StaticResource BoolToVisibility}}" d:Visibility="Visible">
 						<Grid.ColumnDefinitions>
 							<ColumnDefinition Width="*"/>
 							<ColumnDefinition Width="*"/>
 							<ColumnDefinition Width="*"/>
 						</Grid.ColumnDefinitions>
-						<Border Grid.Column="0" CornerRadius="5" Height="125" Margin="2" Visibility="{Binding URL_Image7,Converter={StaticResource S2V}}" d:Visibility="Visible">
-							<Border.Background>
-								<ImageBrush ImageSource="{Binding URL_Image7}" d:ImageSource="/Resources/Images/Test1.png" Stretch="UniformToFill"/>
-							</Border.Background>
-						</Border>
-						<Border Grid.Column="1" CornerRadius="5" Height="125" Margin="2" Visibility="{Binding URL_Image8,Converter={StaticResource S2V}}" d:Visibility="Visible">
-							<Border.Background>
-								<ImageBrush ImageSource="{Binding URL_Image8}" d:ImageSource="/Resources/Images/Test1.png" Stretch="UniformToFill"/>
-							</Border.Background>
-						</Border>
-						<Border Grid.Column="2" CornerRadius="5" Height="125" Margin="2" Visibility="{Binding URL_Image9,Converter={StaticResource S2V}}" d:Visibility="Visible">
-							<Border.Background>
-								<ImageBrush ImageSource="{Binding URL_Image9}" d:ImageSource="/Resources/Images/Test1.png" Stretch="UniformToFill"/>
-							</Border.Background>
-						</Border>
+						<Button Grid.Column="0" Visibility="{Binding URL_Image7,Converter={StaticResource S2V}}" d:Visibility="Visible" Style="{StaticResource ButtonImage}" Tag="7" Command="{Binding OpenImageCommand}" CommandParameter="{Binding RelativeSource={RelativeSource Mode=Self},Path=Tag}">
+							<Image Source="{Binding URL_Image7}" d:Source="/Resources/Images/Test1.png" Stretch="UniformToFill"/>
+						</Button>
+						<Button Grid.Column="1" Visibility="{Binding URL_Image8,Converter={StaticResource S2V}}" d:Visibility="Visible" Style="{StaticResource ButtonImage}" Tag="8" Command="{Binding OpenImageCommand}" CommandParameter="{Binding RelativeSource={RelativeSource Mode=Self},Path=Tag}">
+							<Image Source="{Binding URL_Image8}" d:Source="/Resources/Images/Test1.png" Stretch="UniformToFill"/>
+						</Button>
+						<Button Grid.Column="2" Visibility="{Binding URL_Image9,Converter={StaticResource S2V}}" d:Visibility="Visible" Style="{StaticResource ButtonImage}" Tag="9" Command="{Binding OpenImageCommand}" CommandParameter="{Binding RelativeSource={RelativeSource Mode=Self},Path=Tag}">
+							<Image Source="{Binding URL_Image9}" d:Source="/Resources/Images/Test1.png" Stretch="UniformToFill"/>
+						</Button>
 					</Grid>
 				</Grid>
 
-				
-				<GridView Grid.Row="5" ItemsSource="1 2 3 4 5 6" IsItemClickEnabled="False" SelectionMode="None">
+				<GridView Grid.Row="5" ItemsSource="{Binding Tags}" d:ItemsSource="1 2 3" IsItemClickEnabled="False" SelectionMode="None">
 					<GridView.ItemContainerStyle>
 						<Style TargetType="GridViewItem" BasedOn="{StaticResource GridViewItemExpanded}">
 							<Setter Property="Margin" Value="2"/>
@@ -160,7 +169,7 @@
 					<GridView.ItemTemplate>
 						<DataTemplate>
 							<Button BorderBrush="Transparent" CornerRadius="10" Padding="7,2,7,4">
-								<TextBlock Text="Hello" VerticalAlignment="Center"/>
+								<TextBlock Text="{Binding}" d:Text="Tag" VerticalAlignment="Center"/>
 							</Button>
 						</DataTemplate>
 					</GridView.ItemTemplate>
@@ -170,19 +179,19 @@
 					<Button Margin="0,0,5,0" CornerRadius="10">
 						<StackPanel Orientation="Horizontal">
 							<FontIcon Glyph="&#xE72D;" FontSize="14" VerticalAlignment="Center"/>
-							<TextBlock Text="12" VerticalAlignment="Center" Margin="8,0,0,0"/>
+							<TextBlock Text="{Binding RepostCount}" d:Text="12" VerticalAlignment="Center" Margin="8,0,0,0"/>
 						</StackPanel>
 					</Button>
 					<Button Margin="0,0,5,0" CornerRadius="10">
 						<StackPanel Orientation="Horizontal">
 							<FontIcon Glyph="&#xE134;" FontSize="14" VerticalAlignment="Center"/>
-							<TextBlock Text="25" VerticalAlignment="Center" Margin="8,0,0,0"/>
+							<TextBlock Text="{Binding CommentCount}" d:Text="25" VerticalAlignment="Center" Margin="8,0,0,0"/>
 						</StackPanel>
 					</Button>
 					<Button Margin="0,0,5,0" CornerRadius="10">
 						<StackPanel Orientation="Horizontal">
 							<FontIcon Glyph="&#xE8DF;" FontSize="14" VerticalAlignment="Center"/>
-							<TextBlock Text="35" VerticalAlignment="Center" Margin="8,0,0,0"/>
+							<TextBlock Text="{Binding OverallScore}" d:Text="35" VerticalAlignment="Center" Margin="8,0,0,0"/>
 						</StackPanel>
 					</Button>
 				</StackPanel>

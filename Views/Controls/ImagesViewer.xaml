@@ -1,0 +1,36 @@
+﻿<UserControl
+    x:Class="MySpaceManager.Views.Controls.ImagesViewer"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:MySpaceManager.Views.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+	x:Name="Root"
+    d:DesignHeight="300"
+    d:DesignWidth="400">
+
+	<UserControl.DataContext>
+		<local:ImagesViewerViewModel x:Name="ViewModel"/>
+	</UserControl.DataContext>
+
+	<UserControl.Resources>
+		
+	</UserControl.Resources>
+
+	<Grid>
+		<FlipView x:Name="ImagesFlipView" SelectedIndex="{Binding SelectedIndex}" ItemsSource="{Binding ImagesURls}">
+			<FlipView.ItemTemplate>
+				<DataTemplate x:DataType="x:String">
+					<Image Source="{Binding}" Stretch="Uniform">
+						<Image.ContextFlyout>
+							<MenuFlyout>
+								<MenuFlyoutItem Icon="Save" Text="Save" Click="MenuFlyoutItem_Click"/>
+							</MenuFlyout>
+						</Image.ContextFlyout>
+					</Image>
+				</DataTemplate>
+			</FlipView.ItemTemplate>
+		</FlipView>
+	</Grid>
+</UserControl>

@@ -1,5 +1,6 @@
 ﻿using MySpaceManager.Models;
 using MySpaceManager.Services.Networks;
+using Prism.Commands;
 using Prism.Mvvm;
 using System;
 using System.Collections.Generic;
@@ -9,6 +10,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices.WindowsRuntime;
+using System.Windows.Input;
 using Windows.Foundation;
 using Windows.Foundation.Collections;
 using Windows.UI.Xaml;
@@ -42,9 +44,10 @@ namespace MySpaceManager.Views.Pages.SubPagesForQueryUsers {
 		public event Action<Post> OnPostAdd;
 		public event Action OnClear;
 
-		private bool isLoadingPosts;
 		private User user;
+		private bool isLoadingPosts;
 		private bool isLoadingFollowers;
+		private bool isBanned;
 
 		public bool IsLoadingPosts {
 			get => isLoadingPosts;
@@ -63,10 +66,36 @@ namespace MySpaceManager.Views.Pages.SubPagesForQueryUsers {
 			set => SetProperty(ref user, value, OnUserChanged);
 		}
 
+		public bool IsBanned {
+			get => isBanned;
+			set => SetProperty(ref isBanned, value, SetBanned);
+		}
+
+		public ICommand RefreshCommane => new DelegateCommand(Refresh);
+
+		private async void SetBanned() {
+			User.Banned = IsBanned ? 1 : null;
+			if (IsBanned) {
+				//ban
+				await API.BanUser(User.ID, true);
+			} else {
+				//unban
+				await API.BanUser(User.ID, false);
+			}
+		}
+
+		private async void Refresh() {
+			User = await API.GetUserByID(User.ID);
+			OnUserChanged();
+		}
+
 		private async void OnUserChanged() {
 			OnClear?.Invoke();
 			IsLoadingPosts = true;
 			IsLoadingFollowers = true;
+
+			isBanned = User.IsBanned;
+			RaisePropertyChanged(nameof(IsBanned));
 
 			try {
 				Post[] posts = await API.GetPostsByUserID(user.ID);

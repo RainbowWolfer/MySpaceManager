@@ -4,33 +4,27 @@ using MySpaceManager.Services.Networks;
 using Prism.Commands;
 using Prism.Mvvm;
 using System;
-using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices.WindowsRuntime;
 using System.Windows.Input;
-using Windows.Foundation;
-using Windows.Foundation.Collections;
-using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
-using Windows.UI.Xaml.Controls.Primitives;
-using Windows.UI.Xaml.Data;
-using Windows.UI.Xaml.Input;
-using Windows.UI.Xaml.Media;
-using Windows.UI.Xaml.Navigation;
 
 
 namespace MySpaceManager.Views.Controls {
 	public sealed partial class PostView : UserControl {
+		public event Action OnPostDeleted;
 		public Post Post { get; }
 		public PostView(Post post) {
 			this.InitializeComponent();
 			Post = post;
+			ViewModel.OnPostDeleted += () => OnPostDeleted?.Invoke();
 			ViewModel.Initialize(post);
 		}
 	}
 
 	public class PostViewModel : BindableBase {
+		public event Action OnPostDeleted;
+
 		private string repostText;
 		private string contentText;
 
@@ -184,6 +178,53 @@ namespace MySpaceManager.Views.Controls {
 		public ICommand OpenReposterCommand => new DelegateCommand(OpenReposter);
 		public ICommand OpenPublisherCommand => new DelegateCommand(OpenPublisher);
 
+		public ICommand ShowRepostsCommand => new DelegateCommand(ShowReposts);
+		public ICommand ShowCommentsCommand => new DelegateCommand(ShowComments);
+		public ICommand ShowScoresCommand => new DelegateCommand(ShowScores);
+
+		public ICommand DeletePostCommand => new DelegateCommand(DeletePost);
+
+		private async void DeletePost() {
+			if (await new ContentDialog() {
+				Style = App.ContentDialogStyle,
+				Title = "Warning",
+				PrimaryButtonText = "Yes",
+				CloseButtonText = "No",
+				Content = "Are you sure to delete this post?",
+			}.ShowAsync() != ContentDialogResult.Primary) {
+				return;
+			}
+			OnPostDeleted?.Invoke();
+			await API.DeletePost(Post.ID);
+		}
+
+		private async void ShowReposts() {
+			await new ContentDialog() {
+				Style = App.ContentDialogStyle,
+				CloseButtonText = "Back",
+				Title = "Reposts",
+				Content = new RepostsListView(Post.ReadID()),
+			}.ShowAsync();
+		}
+
+		private async void ShowComments() {
+			await new ContentDialog() {
+				Style = App.ContentDialogStyle,
+				CloseButtonText = "Back",
+				Title = "Comments",
+				Content = new CommentsListView(Post.ReadID()),
+			}.ShowAsync();
+		}
+
+		private async void ShowScores() {
+			await new ContentDialog() {
+				Style = App.ContentDialogStyle,
+				CloseButtonText = "Back",
+				Title = "Scores",
+				Content = new ScoresListView(Post.ReadID()),
+			}.ShowAsync();
+		}
+
 		private void OpenReposter() {
 			OpenUser(ReposterID);
 		}
@@ -197,7 +238,7 @@ namespace MySpaceManager.Views.Controls {
 				Style = App.ContentDialogStyle,
 				CloseButtonText = "Back",
 			};
-
+			dialog.Content = new UserViewer(id, dialog);
 			await dialog.ShowAsync();
 		}
 

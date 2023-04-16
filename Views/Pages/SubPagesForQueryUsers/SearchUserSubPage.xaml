@@ -34,16 +34,16 @@
 							<TextBlock Text="{Binding Email}" VerticalAlignment="Center" FontSize="15"/>
 						</StackPanel>
 						<StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-							<Button x:Name="BanButton" Height="50" Width="50" Tag="{Binding}" Click="BanButton_Click">
+							<!--<Button x:Name="BanButton" Height="50" Width="50" Tag="{Binding}" Click="BanButton_Click">
 								<Grid>
 									<Grid Visibility="{Binding IsBanned,Converter={StaticResource BoolToVisibility}}">
 										<FontIcon Glyph="&#xE72E;" Foreground="Red" FontSize="24" FontWeight="SemiBold"/>
 									</Grid>
 									<Grid Visibility="{Binding IsBanned,Converter={StaticResource BoolToVisibilityRe}}">
-										<FontIcon Glyph="&#xE785;" FontSize="24" FontWeight="SemiBold"/>
+										<FontIcon Glyph="&#xE785;" Foreground="Green" FontSize="24" FontWeight="SemiBold"/>
 									</Grid>
 								</Grid>
-							</Button>
+							</Button>-->
 							<Button x:Name="AddButton" Height="50" Width="50" Margin="10,0,0,0" Tag="{Binding}" Click="AddButton_Click">
 								<FontIcon Glyph="&#xE109;" FontSize="24" FontWeight="SemiBold"/>
 							</Button>

@@ -1,4 +1,5 @@
 ﻿using Microsoft.UI.Xaml.Controls;
+using MySpaceManager.Models;
 using MySpaceManager.Views.Pages;
 using Prism.Commands;
 using Prism.Mvvm;
@@ -40,9 +41,7 @@ namespace MySpaceManager {
 			Instance = this;
 			this.InitializeComponent();
 
-			MainFrame.Navigate(typeof(HomePage), null, new EntranceNavigationTransitionInfo());
-
-			(MainNavigationView.MenuItems.First() as NavigationViewItem).IsSelected = true;
+			NavigateToHome();
 		}
 
 		private void MainNavigationView_ItemInvoked(NavigationView sender, NavigationViewItemInvokedEventArgs args) {
@@ -67,6 +66,22 @@ namespace MySpaceManager {
 				}
 				MainFrame.Navigate(targetType, null, args.RecommendedNavigationTransitionInfo);
 			}
+		}
+
+		public static void NavigateToHome() {
+			if (Instance == null) {
+				return;
+			}
+			Instance.MainFrame.Navigate(typeof(HomePage), null, new EntranceNavigationTransitionInfo());
+			(Instance.MainNavigationView.MenuItems[0] as NavigationViewItem).IsSelected = true;
+		}
+
+		public static void NavigateToUser(User user) {
+			if (Instance == null) {
+				return;
+			}
+			Instance.MainFrame.Navigate(typeof(QueryUsersPage), user, new EntranceNavigationTransitionInfo());
+			(Instance.MainNavigationView.MenuItems[1] as NavigationViewItem).IsSelected = true;
 		}
 
 		public static void NavigateFromLoginToManagerPage() {

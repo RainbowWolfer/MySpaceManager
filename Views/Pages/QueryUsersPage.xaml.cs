@@ -9,6 +9,7 @@ using System.Collections.Specialized;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices.WindowsRuntime;
+using System.Threading.Tasks;
 using Windows.Foundation;
 using Windows.Foundation.Collections;
 using Windows.UI.Xaml;
@@ -36,6 +37,8 @@ namespace MySpaceManager.Views.Pages {
 		public QueryUsersPage() {
 			Instance = this;
 			this.InitializeComponent();
+			NavigationCacheMode = NavigationCacheMode.Required;
+
 			Users.CollectionChanged += Users_CollectionChanged;
 
 			MainFrame.Navigate(typeof(SearchUserSubPage), null, new EntranceNavigationTransitionInfo());
@@ -110,9 +113,24 @@ namespace MySpaceManager.Views.Pages {
 			} else if (tag == ITEM_USER && item.Content is UserPreviewRow row) {
 				User user = row.User;
 				MainFrame.Navigate(typeof(UserDetailSubPage), user);
-
 			}
 
+		}
+
+		protected override void OnNavigatedTo(NavigationEventArgs e) {
+			base.OnNavigatedTo(e);
+			if (e.Parameter is User user) {
+				AddUser(user);
+				MainFrame.Navigate(typeof(UserDetailSubPage), user);
+
+				foreach (NavigationViewItem item in GetMenuItems()) {
+					if (item.Content is UserPreviewRow row && row.User == user) {
+						UsersNavigationView.SelectedItem = item;
+						item.IsSelected = true;
+						break;
+					}
+				}
+			}
 		}
 
 		public static void AddUser(User user) {

@@ -125,23 +125,36 @@
     <Compile Include="Converters\BoolToBoolReConverter.cs" />
     <Compile Include="Converters\BoolToVisibilityConverter.cs" />
     <Compile Include="Converters\BoolToVisibilityReConverter.cs" />
+    <Compile Include="Converters\DateTimeConverter.cs" />
     <Compile Include="Converters\IDToAvatarURLConverter.cs" />
     <Compile Include="Converters\StringToVisibilityConverter.cs" />
+    <Compile Include="Converters\TrueFalseValueConverter.cs" />
     <Compile Include="Helpers\CommonHelper.cs" />
     <Compile Include="Helpers\CursonActionHelper.cs" />
     <Compile Include="MainPage.xaml.cs">
       <DependentUpon>MainPage.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Models\Comment.cs" />
     <Compile Include="Models\Interfaces\IDatabaseID.cs" />
     <Compile Include="Models\LocalSettings.cs" />
     <Compile Include="Models\Manager.cs" />
+    <Compile Include="Models\NetPostModels\BanUserModel.cs" />
+    <Compile Include="Models\NetPostModels\DeletePostModel.cs" />
     <Compile Include="Models\Post.cs" />
     <Compile Include="Models\PostVisibility.cs" />
+    <Compile Include="Models\Records\RepostRecord.cs" />
+    <Compile Include="Models\Records\ScoreRecord.cs" />
     <Compile Include="Models\User.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Services\Locals\Local.cs" />
     <Compile Include="Services\Networks\API.cs" />
     <Compile Include="Services\Networks\Network.cs" />
+    <Compile Include="Views\Controls\BanUserButton.xaml.cs">
+      <DependentUpon>BanUserButton.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Controls\CommentsListView.xaml.cs">
+      <DependentUpon>CommentsListView.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\Controls\ImagesViewer.xaml.cs">
       <DependentUpon>ImagesViewer.xaml</DependentUpon>
     </Compile>
@@ -151,8 +164,14 @@
     <Compile Include="Views\Controls\PostView.xaml.cs">
       <DependentUpon>PostView.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\Controls\ScoresListView.xaml.cs">
+      <DependentUpon>ScoresListView.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\Controls\UserPreviewRow.xaml.cs">
       <DependentUpon>UserPreviewRow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Controls\RepostsListView.xaml.cs">
+      <DependentUpon>RepostsListView.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\Controls\UserViewer.xaml.cs">
       <DependentUpon>UserViewer.xaml</DependentUpon>
@@ -216,6 +235,14 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
+    <Page Include="Views\Controls\BanUserButton.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Controls\CommentsListView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Views\Controls\ImagesViewer.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -228,7 +255,15 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="Views\Controls\ScoresListView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Views\Controls\UserPreviewRow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Controls\RepostsListView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

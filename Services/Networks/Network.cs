@@ -17,6 +17,17 @@ namespace MySpaceManager.Services.Networks {
 			return content;
 		}
 
+		public static async Task<string> PostRawAsync(string url, string json) {
+			using HttpClient client = new();
+
+			StringContent data = new(json, Encoding.UTF8, "application/json");
+
+			using HttpResponseMessage message = await client.PostAsync(url, data);
+			message.EnsureSuccessStatusCode();
+			string result = await message.Content.ReadAsStringAsync();
+			return result;
+		}
+
 		public static async Task<T> GetAsync<T>(string url) {
 			string json = await GetRawAsync(url);
 			T t = JsonConvert.DeserializeObject<T>(json);
